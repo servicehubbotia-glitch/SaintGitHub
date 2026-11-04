@@ -17,9 +17,9 @@ This project was inspired by a real adventure. While developing BOTIA, Paloma ha
 - Community prayers through pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md))
 
 ## Website
-The site is currently available at **https://saint-github-church.vercel.app/**. Source is in this repository. It is a static HTML/CSS/JS website: no build step and no backend.
+GitHub Pages website (once its Pages deployment finishes): **https://servicehubbotia-glitch.github.io/SaintGitHub/**. Source is in this repository. It is a static HTML/CSS/JS website: no build step and no backend.
 
-To enable GitHub Pages: **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)**.
+GitHub Pages: Settings → Pages → Deploy from a branch → main / (root).
 
 ## Licenses and trademarks
 - Code: [MIT](LICENSE).
