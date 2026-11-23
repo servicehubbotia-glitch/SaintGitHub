@@ -7,7 +7,7 @@
 An independent, unofficial parody sanctuary for developers who have ever whispered, “Please, just let it push!” into a fading Wi-Fi signal.
 
 ## The Miracle of Borger
-This project was inspired by a real adventure. While developing BOTIA, Paloma had to upload content in **14 languages** without Wi-Fi, using a mobile 5G connection. “Please upload, please upload…” and finally: **“IT UPLOADED, GIRLS!”**
+This project was inspired by a real adventure. While developing [BOTIA](https://botia-safefood.com) — a food transparency app that reads the real ingredient list on food labels — Paloma had to upload content in **14 languages** without Wi-Fi, using a mobile 5G connection. “Please upload, please upload…” and finally: **“IT UPLOADED, GIRLS!”**
 
 ## What you'll find
 - The Chapel of the Commit — prayers for failing deploys
