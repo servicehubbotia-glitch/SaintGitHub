@@ -21,6 +21,17 @@ jobs:
       - run: node --check app.js
       - name: Preparar únicamente los archivos públicos
         run: node scripts/build.mjs "$RUNNER_TEMP/site"
+      - name: Registrar los códigos HTTP del sitio actual sin publicar
+        if: github.event_name == 'pull_request'
+        env:
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          for site in "$SITE_URL" https://saint-github-church.vercel.app; do
+            for path in index.html app.js CONTRIBUTING.md LICENSE-CODE.md LICENSE-TEXTS.md .nojekyll README.md scripts/build.mjs vercel.json; do
+              status=$(curl --silent --max-time 8 --output /dev/null --write-out '%{http_code}' "$site/$path") || status=000
+              echo "$status $site/$path"
+            done
+          done
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
