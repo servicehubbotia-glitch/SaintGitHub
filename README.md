@@ -19,7 +19,7 @@ This project was inspired by a real adventure. While developing [BOTIA](https://
 ## Website
 GitHub Pages website (once its Pages deployment finishes): **https://servicehubbotia-glitch.github.io/SaintGitHub/**. Source is in this repository. It is a static HTML/CSS/JS website: no build step and no backend.
 
-GitHub Pages: Settings → Pages → Deploy from a branch → main / (root).
+Under Settings → Pages, select GitHub Actions as the source. The workflow publishes only the site files, contribution instructions and licenses. The repository remains public.
 
 ## Licenses and trademarks
 - Code: [MIT](LICENSE).

@@ -1,0 +1,88 @@
+name: Publicar web
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node --check app.js
+      - name: Preparar únicamente los archivos públicos
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          from pathlib import Path
+
+          names = """
+          CONTRIBUTING.md
+          LICENSE
+          LICENSE-CODE.md
+          LICENSE-TEXTS.md
+          app.js
+          favicon.svg
+          index.html
+          style.css
+          """.split()
+          root = Path.cwd()
+          site = Path(os.environ["RUNNER_TEMP"]) / "site"
+          site.mkdir()
+          for name in names:
+              src = root / name
+              if not src.is_relative_to(root) or src.resolve(strict=True) != src or not src.is_file():
+                  raise ValueError(f"Expected regular file within checkout: {name}")
+              dst = site / name
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(src, dst)
+          print(f"Checked {len(names)} public files")
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
+      - name: Comprobar la web y los 404
+        env:
+          SITE: ${{ steps.publish.outputs.page_url }}
+        run: |
+          check_path() {
+            local expected="$1" path="$2" status
+            for wait in 0 5 15 30 45; do
+              sleep "$wait"
+              status=$(curl --silent --show-error --max-time 12 --output /dev/null --write-out '%{http_code}' "${SITE%/}/$path") || status=000
+              echo "$status $path"
+              if [[ "$status" == "$expected" ]]; then return 0; fi
+            done
+            return 1
+          }
+          for path in index.html style.css app.js favicon.svg CONTRIBUTING.md LICENSE-CODE.md LICENSE-TEXTS.md; do check_path 200 "$path"; done
+          for path in .nojekyll README.md; do check_path 404 "$path"; done
