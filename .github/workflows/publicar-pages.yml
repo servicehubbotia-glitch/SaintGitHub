@@ -20,34 +20,7 @@ jobs:
           persist-credentials: false
       - run: node --check app.js
       - name: Preparar únicamente los archivos públicos
-        run: |
-          python3 - <<'PY'
-          import os
-          import shutil
-          from pathlib import Path
-
-          names = """
-          CONTRIBUTING.md
-          LICENSE
-          LICENSE-CODE.md
-          LICENSE-TEXTS.md
-          app.js
-          favicon.svg
-          index.html
-          style.css
-          """.split()
-          root = Path.cwd()
-          site = Path(os.environ["RUNNER_TEMP"]) / "site"
-          site.mkdir()
-          for name in names:
-              src = root / name
-              if not src.is_relative_to(root) or src.resolve(strict=True) != src or not src.is_file():
-                  raise ValueError(f"Expected regular file within checkout: {name}")
-              dst = site / name
-              dst.parent.mkdir(parents=True, exist_ok=True)
-              shutil.copyfile(src, dst)
-          print(f"Checked {len(names)} public files")
-          PY
+        run: node scripts/build.mjs "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -85,4 +58,4 @@ jobs:
             return 1
           }
           for path in index.html style.css app.js favicon.svg CONTRIBUTING.md LICENSE-CODE.md LICENSE-TEXTS.md; do check_path 200 "$path"; done
-          for path in .nojekyll README.md; do check_path 404 "$path"; done
+          for path in .nojekyll README.md scripts/build.mjs vercel.json; do check_path 404 "$path"; done
